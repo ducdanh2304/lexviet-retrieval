@@ -1,24 +1,48 @@
-%% Research batch-inference overview. Rendered asset: ../assets/inference-pipeline.svg
+%% Detailed candidate-retrieval overview. Rendered asset: ../assets/inference-pipeline.svg
+%% Each numbered node produces ONE ranked list containing many documents.
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, Arial, sans-serif",
+    "fontSize": "16px",
+    "primaryTextColor": "#172033",
+    "lineColor": "#64748b",
+    "clusterBkg": "#ffffff",
+    "clusterBorder": "#cbd5e1"
+  },
+  "flowchart": {"curve": "basis", "nodeSpacing": 26, "rankSpacing": 34, "htmlLabels": true}
+}}%%
 flowchart TD
-  Q["Vietnamese legal question"]
+  Q["<b>Vietnamese legal question</b><br/><span>one new query</span>"]
 
-  subgraph RET["11 retrieval signals"]
+  subgraph RET["11 ways to search → 11 document rankings"]
     direction LR
-    D["Fine-tuned dense encoders<br/>mainguyen9/vietlegal-harrier-0.6b<br/>BAAI/bge-m3 · bqbbao6/vietnamese-legal-embedding"]
-    M["Lexical + labelled-memory signals<br/>word/bigram TF-IDF corpus + memory<br/>BGE-M3-FT semantic memory/prototypes · label prior"]
-    G["Base dense + graph signals<br/>bqbbao6/vietnamese-legal-embedding<br/>huyydangg/DEk21_hcmute_embedding_v2 · citation graph"]
+    A["<div style='width:330px;text-align:left'><b>A · Fine-tuned semantic search</b><br/><br/><b>1.</b> Harrier FT — vector search<br/><b>2.</b> BGE-M3 FT — vector search<br/><b>3.</b> Legal Embedding FT — vector search<br/><br/><i>Output: 3 document rankings</i></div>"]
+    B["<div style='width:390px;text-align:left'><b>B · Words and labelled-question memory</b><br/><br/><b>4.</b> TF-IDF → similar train questions<br/><b>5.</b> BGE-FT → similar-meaning train questions<br/><b>6.</b> TF-IDF → search legal text directly<br/><b>7.</b> BGE prototype → document question centroid<br/><b>8.</b> Label prior → past answer frequency<br/><br/><i>Output: 5 document rankings</i></div>"]
+    C["<div style='width:330px;text-align:left'><b>C · Base models and legal links</b><br/><br/><b>9.</b> Legal Embedding base — vector search<br/><b>10.</b> DEk21 — vector search<br/><b>11.</b> Citation graph — follow legal references<br/><br/><i>Output: 3 document rankings</i></div>"]
   end
 
-  Q --> D
-  Q --> M
-  Q --> G
-  D --> RRF["Weighted reciprocal-rank fusion<br/>k = 3 · fixed weights and depths<br/>Top-150 candidates"]
-  M --> RRF
-  G --> RRF
-  RRF --> LTR["Two-stage LightGBM LambdaMART<br/>cross-fitted selector + final ranker<br/>Stable Top-60"]
-  LTR --> V["Query-conditioned passage views<br/>FT BGE-M3: 3 lexical sections + 3 dense windows<br/>6 views per document"]
-  V --> J["Listwise reranking<br/>jinaai/jina-reranker-v3.5<br/>60-way scores · 768-token document cap"]
-  J --> H["Calibrated hard-negative ranking<br/>sigmoid-calibrated Logistic + LightGBM<br/>frozen Top-30 → Hard Top-20"]
-  H --> C["Constrained-score selection<br/>18 experts + Ridge gain/loss router<br/>5 documents chosen inside Hard Top-20"]
-  C --> E["Exact-overlap protection<br/>NFKC + casefold + punctuation/space normalization<br/>exact labelled-query matches only"]
-  E --> O["Final output<br/>5 legal document IDs"]
+  Q --> A
+  Q --> B
+  Q --> C
+
+  A --> RRF["<div style='width:420px'><b>Weighted reciprocal-rank fusion</b><br/>11 lists · k = 3 · fixed weights and depth limits<br/><span>high rank + trusted signal = more points</span></div>"]
+  B --> RRF
+  C --> RRF
+  RRF --> TOP["<b>Top-150 candidate documents</b><br/>passed to two-stage LambdaMART"]
+
+  classDef query fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
+  classDef dense fill:#dbeafe,stroke:#3b82f6,stroke-width:1.5px,color:#172554;
+  classDef memory fill:#dcfce7,stroke:#22c55e,stroke-width:1.5px,color:#14532d;
+  classDef base fill:#ffedd5,stroke:#f97316,stroke-width:1.5px,color:#7c2d12;
+  classDef fusion fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,color:#4c1d95;
+  classDef output fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
+
+  class Q query;
+  class A dense;
+  class B memory;
+  class C base;
+  class RRF fusion;
+  class TOP output;
+
+  style RET fill:#f8fafc,stroke:#cbd5e1,stroke-width:2px
