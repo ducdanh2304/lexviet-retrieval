@@ -45,11 +45,11 @@ choices, one epoch, and seed `20260904`. Model IDs above are taken from the
 preserved source/configuration; the fine-tuned checkpoints were private local
 artifacts, not newly published Hugging Face model IDs.
 
-## Candidate retrieval and inference pipeline
+## Inference pipeline
 
-The README figure expands the eleven candidate-retrieval signals through
-weighted RRF and Top-150. The ranking spine below continues the complete
-inference path. The figure's editable source is
+The README figure expands the eleven candidate-retrieval signals and follows
+the complete ranking funnel from weighted RRF through the final five document
+IDs. Its editable source is
 [`diagrams/inference-pipeline.mmd`](diagrams/inference-pipeline.mmd) and the
 rendered asset is [`assets/inference-pipeline.svg`](assets/inference-pipeline.svg).
 
