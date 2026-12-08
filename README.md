@@ -37,11 +37,11 @@ Developed and evaluated in the context of the **UIT Data Science Challenge, Task
 
 ## System architecture
 
-The figure expands the eleven candidate-retrieval signals and their fusion into Top-150. The table immediately below continues the full ranking funnel from Top-150 to the final five documents.
+The figure expands all eleven candidate-retrieval signals, then follows the complete ranking funnel from Top-150 to the final five documents.
 
 <picture>
   <source srcset="docs/assets/inference-pipeline.svg" type="image/svg+xml">
-  <img src="docs/assets/inference-pipeline.png" alt="LexViet candidate retrieval diagram showing eleven explicit signals fused into a Top-150 document ranking" width="900">
+  <img src="docs/assets/inference-pipeline.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
 </picture>
 
 Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inference-pipeline.mmd).

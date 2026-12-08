@@ -1,4 +1,4 @@
-%% Detailed candidate-retrieval overview. Rendered asset: ../assets/inference-pipeline.svg
+%% Full research batch-inference pipeline. Rendered asset: ../assets/inference-pipeline.svg
 %% Each numbered node produces ONE ranked list containing many documents.
 %%{init: {
   "theme": "base",
@@ -30,6 +30,13 @@ flowchart TD
   B --> RRF
   C --> RRF
   RRF --> TOP["<b>Top-150 candidate documents</b><br/>passed to two-stage LambdaMART"]
+  TOP --> LTR["<div style='width:520px'><b>Two-stage LightGBM LambdaMART</b><br/>Stage 1 selects Top-150 → Top-60<br/>Stage 2 reorders the same 60 → Stable Top-60</div>"]
+  LTR --> V["<div style='width:520px'><b>FT BGE-M3 selects 6 passage views per document</b><br/>3 query-matched lexical sections + 3 semantic dense windows</div>"]
+  V --> J["<div style='width:520px'><b>Jina Reranker v3.5</b><br/>scores the 60-document list separately for all 6 views<br/>query cap 512 · passage cap 768 tokens</div>"]
+  J --> H["<div style='width:520px'><b>Calibrated hard-negative ranking</b><br/>sigmoid-calibrated Logistic + LightGBM<br/>reorder frozen Top-30 → Hard Top-20 · keep Top-30/60 membership</div>"]
+  H --> F["<div style='width:520px'><b>Constrained Top-5 selection</b><br/>12 native experts + 6 Jina-view experts<br/>Ridge gain/loss router chooses 5 only inside Hard Top-20</div>"]
+  F --> E["<div style='width:520px'><b>Exact-overlap protection</b><br/>NFKC + casefold + remove punctuation + normalize spaces<br/>protect known relevant documents only for exact query matches</div>"]
+  E --> O["<b>Final output</b><br/>5 legal document IDs"]
 
   classDef query fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0c4a6e;
   classDef dense fill:#dbeafe,stroke:#3b82f6,stroke-width:1.5px,color:#172554;
@@ -37,6 +44,10 @@ flowchart TD
   classDef base fill:#ffedd5,stroke:#f97316,stroke-width:1.5px,color:#7c2d12;
   classDef fusion fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,color:#4c1d95;
   classDef output fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
+  classDef learned fill:#e0e7ff,stroke:#6366f1,stroke-width:1.5px,color:#312e81;
+  classDef views fill:#cffafe,stroke:#0891b2,stroke-width:1.5px,color:#164e63;
+  classDef boundary fill:#fee2e2,stroke:#ef4444,stroke-width:1.5px,color:#7f1d1d;
+  classDef protect fill:#fef9c3,stroke:#ca8a04,stroke-width:1.5px,color:#713f12;
 
   class Q query;
   class A dense;
@@ -44,5 +55,10 @@ flowchart TD
   class C base;
   class RRF fusion;
   class TOP output;
+  class LTR learned;
+  class V,J views;
+  class H,F boundary;
+  class E protect;
+  class O output;
 
   style RET fill:#f8fafc,stroke:#cbd5e1,stroke-width:2px
