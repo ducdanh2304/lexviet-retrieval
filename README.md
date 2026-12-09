@@ -40,8 +40,8 @@ Developed and evaluated in the context of the **UIT Data Science Challenge, Task
 The figure expands all eleven candidate-retrieval signals, then follows the complete ranking funnel from Top-150 to the final five documents.
 
 <picture>
-  <source srcset="docs/assets/inference-pipeline-v2.svg" type="image/svg+xml">
-  <img src="docs/assets/inference-pipeline-v2.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, five FT BGE-M3 score experts, seven Vietnamese Reranker experts, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
+  <source srcset="docs/assets/inference-pipeline-v3.svg" type="image/svg+xml">
+  <img src="docs/assets/inference-pipeline-v3.png" alt="LexViet research pipeline with eleven retrieval signals, weighted RRF, two-stage LambdaMART, six-view Jina reranking, hard-negative ranking, and constrained Top-5 selection" width="900">
 </picture>
 
 Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inference-pipeline.mmd).
@@ -51,9 +51,9 @@ Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inferenc
 | Candidate retrieval | Fine-tuned `mainguyen9/vietlegal-harrier-0.6b`, `BAAI/bge-m3`, `bqbbao6/vietnamese-legal-embedding`; TF-IDF memory/corpus; `huyydangg/DEk21_hcmute_embedding_v2`; label/prototype/graph signals | Build complementary document rankings |
 | Fusion | Weighted reciprocal-rank fusion, `k=3` | Merge 11 rankings into Top-150 without calibrating incompatible score scales |
 | Learned selection | Two-stage LightGBM LambdaMART | Select and reorder the stable Top-60 |
-| Passage scoring | FT BGE-M3 view selection and scoring; `AITeamVN/Vietnamese_Reranker`; `jinaai/jina-reranker-v3.5` | Build 12 native score rankings and 6 Jina-view rankings from full-document, lexical-section, and dense-window evidence |
+| Passage reranking | FT BGE-M3 view selection; `jinaai/jina-reranker-v3.5` | Score Stable Top-60 through 3 lexical sections and 3 semantic windows |
 | Hard boundary | Sigmoid-calibrated logistic/LightGBM ranking | Improve Top-20 while freezing Top-30/60 membership |
-| Final selection | 18 experts + Ridge gain/loss router | Choose five documents only inside Hard Top-20 |
+| Final selection | Constrained gain/loss router | Choose five documents only inside Hard Top-20 |
 | Protection | Exact normalized-query match | Protect known relevant documents only for exact matches |
 
 The diagram describes research **batch inference**, not the public API. Training, checkpoint, embedding, and index lineage are documented in [architecture](docs/architecture.md).
