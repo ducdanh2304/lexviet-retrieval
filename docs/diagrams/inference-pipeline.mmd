@@ -1,4 +1,4 @@
-%% Full research batch-inference pipeline. Rendered assets: ../assets/inference-pipeline-v2.svg and .png
+%% Simplified research batch-inference overview. Rendered assets: ../assets/inference-pipeline-v3.svg and .png
 %% Each numbered node produces ONE ranked list containing many documents.
 %%{init: {
   "theme": "base",
@@ -33,21 +33,9 @@ flowchart TD
   TOP --> LTR["<div style='width:520px'><b>Two-stage LightGBM LambdaMART</b><br/>Stage 1 selects Top-150 → Top-60<br/>Stage 2 reorders the same 60 → Stable Top-60</div>"]
   LTR --> V["<div style='width:520px'><b>FT BGE-M3 selects 6 passage views per document</b><br/>3 query-matched lexical sections + 3 semantic dense windows</div>"]
 
-  subgraph SCORE["Multi-view score bank"]
-    direction LR
-    FT["<div style='width:330px;text-align:left'><b>FT BGE-M3 scoring · 5 native experts</b><br/><br/><b>1.</b> <code>ft_doc</code> — full document<br/><b>2–4.</b> <code>ft_s1/s2/s3</code> — lexical sections<br/><b>5.</b> <code>ft_dense</code> — dense-window score</div>"]
-    VN["<div style='width:360px;text-align:left'><b>Vietnamese Reranker · 7 native experts</b><br/><br/><b>6.</b> <code>vn_doc</code> — full document<br/><b>7–9.</b> <code>vn_s1/s2/s3</code> — lexical sections<br/><b>10–12.</b> <code>vn_dense_max/mean/margin</code></div>"]
-    J["<div style='width:400px'><b>Jina Reranker v3.5 · 6 view experts</b><br/>scores the 60-document list separately for all 6 views<br/>query cap 512 · passage cap 768 tokens</div>"]
-  end
-
-  V --> FT
-  V --> VN
-  V --> J
-  FT --> X["<div style='width:520px'><b>18 expert rankings + calibrated features</b><br/>12 native + 6 Jina · scores, ranks, gaps and agreement</div>"]
-  VN --> X
-  J --> X
-  X --> H["<div style='width:520px'><b>Calibrated hard-negative ranking</b><br/>sigmoid-calibrated Logistic + LightGBM<br/>reorder frozen Top-30 → Hard Top-20 · keep Top-30/60 membership</div>"]
-  H --> F["<div style='width:520px'><b>Constrained Top-5 selection</b><br/>12 native experts + 6 Jina-view experts<br/>Ridge gain/loss router chooses 5 only inside Hard Top-20</div>"]
+  V --> J["<div style='width:520px'><b>Jina Reranker v3.5 · 6 passage-view rankings</b><br/>scores the Stable Top-60 separately through 3 lexical sections and 3 semantic windows<br/>query cap 512 · passage cap 768 tokens</div>"]
+  J --> H["<div style='width:520px'><b>Calibrated hard-negative ranking</b><br/>uses Jina view scores and stable-rank features<br/>reorder frozen Top-30 → Hard Top-20 · keep Top-30/60 membership</div>"]
+  H --> F["<div style='width:520px'><b>Constrained Top-5 selection</b><br/>learned gain/loss router chooses 5 only inside Hard Top-20<br/>never imports a document from outside the Hard Top-20</div>"]
   F --> E["<div style='width:520px'><b>Exact-overlap protection</b><br/>NFKC + casefold + remove punctuation + normalize spaces<br/>protect known relevant documents only for exact query matches</div>"]
   E --> O["<b>Final output</b><br/>5 legal document IDs"]
 
@@ -59,9 +47,6 @@ flowchart TD
   classDef output fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
   classDef learned fill:#e0e7ff,stroke:#6366f1,stroke-width:1.5px,color:#312e81;
   classDef views fill:#cffafe,stroke:#0891b2,stroke-width:1.5px,color:#164e63;
-  classDef nativeft fill:#dbeafe,stroke:#3b82f6,stroke-width:1.5px,color:#172554;
-  classDef nativevn fill:#dcfce7,stroke:#22c55e,stroke-width:1.5px,color:#14532d;
-  classDef evidence fill:#f3e8ff,stroke:#a855f7,stroke-width:1.5px,color:#581c87;
   classDef boundary fill:#fee2e2,stroke:#ef4444,stroke-width:1.5px,color:#7f1d1d;
   classDef protect fill:#fef9c3,stroke:#ca8a04,stroke-width:1.5px,color:#713f12;
 
@@ -73,12 +58,8 @@ flowchart TD
   class TOP output;
   class LTR learned;
   class V,J views;
-  class FT nativeft;
-  class VN nativevn;
-  class X evidence;
   class H,F boundary;
   class E protect;
   class O output;
 
   style RET fill:#f8fafc,stroke:#cbd5e1,stroke-width:2px
-  style SCORE fill:#f8fafc,stroke:#cbd5e1,stroke-width:2px
