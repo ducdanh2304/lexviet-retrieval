@@ -41,7 +41,7 @@ The figure expands all eleven candidate-retrieval signals, then follows the comp
 
 <picture>
   <source srcset="docs/assets/inference-pipeline.svg" type="image/svg+xml">
-  <img src="docs/assets/inference-pipeline.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
+  <img src="docs/assets/inference-pipeline.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, five FT BGE-M3 score experts, seven Vietnamese Reranker experts, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
 </picture>
 
 Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inference-pipeline.mmd).
@@ -51,7 +51,7 @@ Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inferenc
 | Candidate retrieval | Fine-tuned `mainguyen9/vietlegal-harrier-0.6b`, `BAAI/bge-m3`, `bqbbao6/vietnamese-legal-embedding`; TF-IDF memory/corpus; `huyydangg/DEk21_hcmute_embedding_v2`; label/prototype/graph signals | Build complementary document rankings |
 | Fusion | Weighted reciprocal-rank fusion, `k=3` | Merge 11 rankings into Top-150 without calibrating incompatible score scales |
 | Learned selection | Two-stage LightGBM LambdaMART | Select and reorder the stable Top-60 |
-| Passage scoring | FT BGE-M3 view selection + `jinaai/jina-reranker-v3.5` | Score 3 lexical sections and 3 dense windows per document |
+| Passage scoring | FT BGE-M3 view selection and scoring; `AITeamVN/Vietnamese_Reranker`; `jinaai/jina-reranker-v3.5` | Build 12 native score rankings and 6 Jina-view rankings from full-document, lexical-section, and dense-window evidence |
 | Hard boundary | Sigmoid-calibrated logistic/LightGBM ranking | Improve Top-20 while freezing Top-30/60 membership |
 | Final selection | 18 experts + Ridge gain/loss router | Choose five documents only inside Hard Top-20 |
 | Protection | Exact normalized-query match | Protect known relevant documents only for exact matches |

@@ -76,14 +76,18 @@ and prior features were constructed out of fold for CAL512.
    selections.
 3. **Six views:** fine-tuned BGE-M3 selects three lexical sections and three
    dense windows for each candidate.
-4. **Jina reranking:** `jinaai/jina-reranker-v3.5` scores each 60-document list
+4. **Native score bank:** fine-tuned BGE-M3 produces five rankings
+   (`ft_doc`, `ft_s1/s2/s3`, `ft_dense`), while
+   `AITeamVN/Vietnamese_Reranker` produces seven (`vn_doc`, `vn_s1/s2/s3`,
+   `vn_dense_max/mean/margin`).
+5. **Jina reranking:** `jinaai/jina-reranker-v3.5` scores each 60-document list
    independently for all six views with a 768-token document cap.
-5. **Hard Top-20:** sigmoid-calibrated logistic and regularized LightGBM scores
+6. **Hard Top-20:** sigmoid-calibrated logistic and regularized LightGBM scores
    blend with stable-rank evidence while Top-30 membership stays frozen.
-6. **Constrained Top-5:** twelve native score experts and six Jina-view experts
+7. **Constrained Top-5:** twelve native score experts and six Jina-view experts
    feed Ridge gain/loss heads; five documents are selected only from Hard
    Top-20.
-7. **Exact protection:** a deterministic normalized exact-query match may
+8. **Exact protection:** a deterministic normalized exact-query match may
    protect known relevant documents. Semantic similarity alone is not accepted
    as identity.
 
