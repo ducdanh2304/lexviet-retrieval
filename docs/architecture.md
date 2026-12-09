@@ -51,7 +51,7 @@ The README figure expands the eleven candidate-retrieval signals and follows
 the complete ranking funnel from weighted RRF through the final five document
 IDs. Its editable source is
 [`diagrams/inference-pipeline.mmd`](diagrams/inference-pipeline.mmd) and the
-rendered asset is [`assets/inference-pipeline.svg`](assets/inference-pipeline.svg).
+rendered asset is [`assets/inference-pipeline-v2.svg`](assets/inference-pipeline-v2.svg).
 
 ### Retrieval signal legend
 

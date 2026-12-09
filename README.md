@@ -40,8 +40,8 @@ Developed and evaluated in the context of the **UIT Data Science Challenge, Task
 The figure expands all eleven candidate-retrieval signals, then follows the complete ranking funnel from Top-150 to the final five documents.
 
 <picture>
-  <source srcset="docs/assets/inference-pipeline.svg" type="image/svg+xml">
-  <img src="docs/assets/inference-pipeline.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, five FT BGE-M3 score experts, seven Vietnamese Reranker experts, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
+  <source srcset="docs/assets/inference-pipeline-v2.svg" type="image/svg+xml">
+  <img src="docs/assets/inference-pipeline-v2.png" alt="Full LexViet research pipeline with eleven explicit retrieval signals, RRF, LambdaMART, five FT BGE-M3 score experts, seven Vietnamese Reranker experts, six-view Jina scoring, hard-negative ranking, and constrained Top-5 selection" width="900">
 </picture>
 
 Editable source: [`docs/diagrams/inference-pipeline.mmd`](docs/diagrams/inference-pipeline.mmd).
